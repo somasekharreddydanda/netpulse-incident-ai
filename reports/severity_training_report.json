@@ -1,0 +1,30 @@
+{
+  "split_sizes": {
+    "train": 975,
+    "val": 225,
+    "test": 300
+  },
+  "best_params": {
+    "max_depth": 3,
+    "learning_rate": 0.15515699235673208,
+    "subsample": 0.8803345035229626,
+    "colsample_bytree": 0.9124217733388136,
+    "n_estimators": 64
+  },
+  "calibration_temperature": 1.0,
+  "test_accuracy": 0.7867,
+  "test_macro_f1": 0.7451,
+  "uncalibrated_ece": 0.0741,
+  "calibrated_ece": 0.0741,
+  "global_shap_importance": {
+    "log_volume": 0.8051,
+    "log_feature_tier": 0.4531,
+    "outage_duration_min": 0.4084,
+    "resource_diversity": 0.3284,
+    "is_core_resource": 0.3215,
+    "event_count": 0.2897,
+    "location_recent_incidents": 0.1685,
+    "log_vol_per_event": 0.0585,
+    "has_bgp_reset": 0.013
+  }
+}

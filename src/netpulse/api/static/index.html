@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NetPulse — Autonomous Network Incident Intelligence</title>
+  <style>
+    body { margin:0; font-family: Inter, Segoe UI, sans-serif; background:#090d1a; color:#e6eefc; }
+    header { padding:16px 24px; background:#0f162a; border-bottom:1px solid #223055; display:flex; justify-content:space-between; }
+    main { max-width:1240px; margin:20px auto; padding:0 18px; display:grid; grid-template-columns: 420px 1fr; gap:18px; }
+    .card { background:#121b33; border:1px solid #25335c; border-radius:10px; padding:16px; }
+    label { display:block; font-size:0.8rem; color:#94a3c7; margin:8px 0 4px; }
+    select, input, button { width:100%; padding:9px; border-radius:6px; border:1px solid #2b3a66; background:#0c1224; color:#e6eefc; }
+    button { background:#3b82f6; border:0; font-weight:600; cursor:pointer; margin-top:10px; }
+    button.ok { background:#22c55e; color:#052e16; }
+    pre { background:#0b1122; padding:10px; border-radius:6px; overflow-x:auto; font-size:0.78rem; border:1px solid #223055; white-space:pre-wrap; }
+    svg { width:100%; height:260px; background:#0b1122; border-radius:8px; border:1px solid #223055; }
+    @media (max-width:920px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>NetPulse — Autonomous Network Incident Intelligence</strong></div>
+    <div id="statusBadge" style="font-size:0.85rem;color:#93c5fd;">Loading...</div>
+  </header>
+  <main>
+    <section class="card">
+      <h3>RCA Investigation</h3>
+      <label>Target Device</label>
+      <select id="deviceId">
+        <option value="CORE-RTR-01">CORE-RTR-01 (core_router)</option>
+        <option value="AGG-SW-03">AGG-SW-03 (agg_switch)</option>
+        <option value="EDGE-GW-01">EDGE-GW-01 (edge_gateway)</option>
+        <option value="CORE-RTR-02">CORE-RTR-02 (core_router)</option>
+      </select>
+      <button onclick="investigate()">Run LangGraph + MCP Investigation</button>
+      <div id="remedyBox" style="margin-top:12px;"></div>
+      <h3 style="margin-top:18px;">SHAP Fault-Severity Scorer</h3>
+      <button onclick="scoreSample()" style="background:#6366f1;">Score Sample Critical Incident (TreeSHAP)</button>
+      <pre id="shapOut">Click button to inspect calibrated probabilities &amp; TreeSHAP attributions.</pre>
+    </section>
+    <section class="card">
+      <h3>Network Topology &amp; Blast Radius</h3>
+      <svg id="topoSvg" viewBox="0 0 760 260"></svg>
+      <h3>Root-Cause Evidence &amp; Trace</h3>
+      <pre id="rcaOut">Select a device and click Run Investigation.</pre>
+    </section>
+  </main>
+  <script>
+    let activeThread = null;
+    async function init() {
+      const h = await (await fetch('/health')).json();
+      document.getElementById('statusBadge').textContent = `DuckDB=${h.duckdb_exists} | SeverityXGB=${h.severity_model_loaded}`;
+      drawTopology([]);
+    }
+    async function drawTopology(highlight) {
+      const g = await (await fetch('/api/v1/topology')).json();
+      const svg = document.getElementById('topoSvg');
+      const byTier = {1:[], 2:[], 3:[], 4:[]};
+      g.nodes.forEach(n => byTier[n.tier].push(n));
+      const pos = {};
+      Object.entries(byTier).forEach(([t, list]) => {
+        const y = 35 + (parseInt(t)-1)*64;
+        list.forEach((n, idx) => {
+          const x = ((idx + 1) / (list.length + 1)) * 740;
+          pos[n.id] = {x, y};
+        });
+      });
+      let html = '';
+      g.edges.forEach(e => {
+        const a = pos[e.source], b = pos[e.target];
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#33477a" stroke-width="1.5"/>`;
+      });
+      g.nodes.forEach(n => {
+        const p = pos[n.id];
+        const hot = highlight.includes(n.id);
+        html += `<circle cx="${p.x}" cy="${p.y}" r="12" fill="${hot ? '#ef4444' : '#3b82f6'}"/>`;
+        html += `<text x="${p.x}" y="${p.y+24}" text-anchor="middle" fill="#cbd5e1" font-size="10">${n.id}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+    async function investigate() {
+      const dev = document.getElementById('deviceId').value;
+      const res = await (await fetch('/api/v1/rca/investigate', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({device_id:dev})
+      })).json();
+      activeThread = res.thread_id;
+      drawTopology([res.root_candidate_device, ...res.blast_radius_devices, ...(res.supporting_evidence.affected_services || [])]);
+      document.getElementById('rcaOut').textContent = JSON.stringify(res, null, 2);
+      const box = document.getElementById('remedyBox');
+      if (res.status === 'awaiting_approval') {
+        box.innerHTML = `<button class="ok" onclick="approve(true)">Approve BGP Drain Remediation</button>`;
+      } else { box.innerHTML = ''; }
+    }
+    async function approve(ok) {
+      const res = await (await fetch(`/api/v1/rca/remediate/${activeThread}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({approved:ok, operator_id:'noc-lead-01', comment:'Verified upstream BGP flap'})
+      })).json();
+      document.getElementById('rcaOut').textContent = JSON.stringify(res, null, 2);
+      document.getElementById('remedyBox').innerHTML = '';
+    }
+    async function scoreSample() {
+      const res = await (await fetch('/api/v1/severity/score', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          event_count:5, has_bgp_reset:1, log_volume:64.2, log_feature_tier:4,
+          outage_duration_min:22.0, resource_diversity:3, is_core_resource:1,
+          location_recent_incidents:4, log_vol_per_event:12.84
+        })
+      })).json();
+      document.getElementById('shapOut').textContent = JSON.stringify(res, null, 2);
+    }
+    init();
+  </script>
+</body>
+</html>

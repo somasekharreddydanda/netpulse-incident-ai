@@ -1,0 +1,1 @@
+"""DuckDB local BigQuery mirror."""

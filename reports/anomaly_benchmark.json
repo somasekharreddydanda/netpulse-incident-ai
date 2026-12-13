@@ -1,0 +1,75 @@
+{
+  "eval_windows": 648,
+  "injected_fault_windows": 41,
+  "detectors": {
+    "statistical_robust_z": {
+      "precision": 0.9111,
+      "recall": 1.0,
+      "f1": 0.9535,
+      "false_alarm_rate": 0.0066,
+      "tp": 41,
+      "fp": 4,
+      "fn": 0,
+      "mean_detection_delay_sec": 0.0
+    },
+    "isolation_forest_numpy": {
+      "precision": 0.6508,
+      "recall": 1.0,
+      "f1": 0.7885,
+      "false_alarm_rate": 0.0362,
+      "tp": 41,
+      "fp": 22,
+      "fn": 0,
+      "mean_detection_delay_sec": 0.0
+    },
+    "pytorch_autoencoder": {
+      "precision": 0.5616,
+      "recall": 1.0,
+      "f1": 0.7193,
+      "false_alarm_rate": 0.0527,
+      "tp": 41,
+      "fp": 32,
+      "fn": 0,
+      "mean_detection_delay_sec": 0.0
+    },
+    "majority_ensemble": {
+      "precision": 0.6833,
+      "recall": 1.0,
+      "f1": 0.8119,
+      "false_alarm_rate": 0.0313,
+      "tp": 41,
+      "fp": 19,
+      "fn": 0,
+      "mean_detection_delay_sec": 0.0
+    }
+  },
+  "by_device_role_majority_ensemble": {
+    "agg_switch": {
+      "precision": 0.9474,
+      "recall": 1.0,
+      "f1": 0.973,
+      "false_alarm_rate": 0.0051,
+      "tp": 18,
+      "fp": 1,
+      "fn": 0
+    },
+    "core_router": {
+      "precision": 0.2941,
+      "recall": 1.0,
+      "f1": 0.4545,
+      "false_alarm_rate": 0.0863,
+      "tp": 5,
+      "fp": 12,
+      "fn": 0
+    },
+    "edge_gateway": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571,
+      "false_alarm_rate": 0.0222,
+      "tp": 18,
+      "fp": 6,
+      "fn": 0
+    }
+  }
+}

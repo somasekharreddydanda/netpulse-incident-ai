@@ -1,0 +1,204 @@
+{
+  "streaming_stats": {
+    "raw_events": 2221,
+    "valid_events": 2165,
+    "schema_quarantined": 1,
+    "duplicates_dropped": 54,
+    "late_accepted": 5,
+    "late_dropped": 1,
+    "windows_emitted": 1080
+  },
+  "feature_rows": 1080,
+  "anomaly_windows_detected": 69,
+  "correlated_incidents": [
+    {
+      "incident_id": "INC-CORR-005",
+      "root_candidate_device": "CORE-RTR-01",
+      "affected_devices": [
+        "AGG-SW-01",
+        "AGG-SW-02",
+        "CORE-RTR-01",
+        "EDGE-GW-01",
+        "EDGE-GW-02",
+        "EDGE-GW-04"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-enterprise-vpn",
+        "svc-payments-api"
+      ],
+      "impact_score": 29.0,
+      "alert_count": 25,
+      "window_start_epoch": 1734002700,
+      "window_end_epoch": 1734003000,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-006",
+      "root_candidate_device": "CORE-RTR-01",
+      "affected_devices": [
+        "AGG-SW-01",
+        "AGG-SW-02",
+        "CORE-RTR-01",
+        "EDGE-GW-01",
+        "EDGE-GW-02",
+        "EDGE-GW-04"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-enterprise-vpn",
+        "svc-payments-api"
+      ],
+      "impact_score": 24.0,
+      "alert_count": 15,
+      "window_start_epoch": 1734003000,
+      "window_end_epoch": 1734003300,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-001",
+      "root_candidate_device": "CORE-RTR-02",
+      "affected_devices": [
+        "AGG-SW-01",
+        "AGG-SW-02",
+        "AGG-SW-03",
+        "EDGE-GW-02",
+        "EDGE-GW-03",
+        "EDGE-GW-04"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-enterprise-vpn",
+        "svc-payments-api",
+        "svc-voice-ims"
+      ],
+      "impact_score": 22.0,
+      "alert_count": 6,
+      "window_start_epoch": 1734000000,
+      "window_end_epoch": 1734000300,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-002",
+      "root_candidate_device": "AGG-SW-02",
+      "affected_devices": [
+        "AGG-SW-02",
+        "EDGE-GW-02",
+        "EDGE-GW-04"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-enterprise-vpn",
+        "svc-payments-api"
+      ],
+      "impact_score": 12.5,
+      "alert_count": 1,
+      "window_start_epoch": 1734000300,
+      "window_end_epoch": 1734000600,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-004",
+      "root_candidate_device": "AGG-SW-02",
+      "affected_devices": [
+        "AGG-SW-02",
+        "EDGE-GW-02",
+        "EDGE-GW-04"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-enterprise-vpn",
+        "svc-payments-api"
+      ],
+      "impact_score": 12.5,
+      "alert_count": 1,
+      "window_start_epoch": 1734000900,
+      "window_end_epoch": 1734001200,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-009",
+      "root_candidate_device": "AGG-SW-03",
+      "affected_devices": [
+        "AGG-SW-03",
+        "EDGE-GW-03"
+      ],
+      "affected_services": [
+        "svc-voice-ims"
+      ],
+      "impact_score": 10.5,
+      "alert_count": 10,
+      "window_start_epoch": 1734005100,
+      "window_end_epoch": 1734005400,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-003",
+      "root_candidate_device": "AGG-SW-01",
+      "affected_devices": [
+        "AGG-SW-01",
+        "EDGE-GW-01",
+        "EDGE-GW-02"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-payments-api"
+      ],
+      "impact_score": 10.0,
+      "alert_count": 1,
+      "window_start_epoch": 1734000600,
+      "window_end_epoch": 1734000900,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-012",
+      "root_candidate_device": "AGG-SW-01",
+      "affected_devices": [
+        "AGG-SW-01",
+        "EDGE-GW-01",
+        "EDGE-GW-02"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-payments-api"
+      ],
+      "impact_score": 10.0,
+      "alert_count": 1,
+      "window_start_epoch": 1734006000,
+      "window_end_epoch": 1734006300,
+      "severity_label": "Critical"
+    },
+    {
+      "incident_id": "INC-CORR-010",
+      "root_candidate_device": "AGG-SW-03",
+      "affected_devices": [
+        "AGG-SW-03",
+        "EDGE-GW-03"
+      ],
+      "affected_services": [
+        "svc-voice-ims"
+      ],
+      "impact_score": 8.5,
+      "alert_count": 6,
+      "window_start_epoch": 1734005400,
+      "window_end_epoch": 1734005700,
+      "severity_label": "Moderate"
+    },
+    {
+      "incident_id": "INC-CORR-011",
+      "root_candidate_device": "EDGE-GW-02",
+      "affected_devices": [
+        "EDGE-GW-02"
+      ],
+      "affected_services": [
+        "svc-cloud-ingress",
+        "svc-payments-api"
+      ],
+      "impact_score": 7.0,
+      "alert_count": 1,
+      "window_start_epoch": 1734005700,
+      "window_end_epoch": 1734006000,
+      "severity_label": "Moderate"
+    }
+  ]
+}
