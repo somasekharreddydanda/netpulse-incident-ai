@@ -25,9 +25,15 @@ class StreamingPipelineStats:
 class EventTimeWindowProcessor:
     """Deterministic event-time 60s window aggregator with watermark & allowed-lateness enforcement."""
 
-    def __init__(self, window_sec: int = 60, allowed_lateness_sec: int = 120) -> None:
+    def __init__(
+        self,
+        window_sec: int = 60,
+        allowed_lateness_sec: int = 120,
+        max_future_skew_sec: int = 3600,
+    ) -> None:
         self.window_sec = window_sec
         self.allowed_lateness_sec = allowed_lateness_sec
+        self.max_future_skew_sec = max_future_skew_sec
 
     def process_stream(self, raw_records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], StreamingPipelineStats]:
         """Validate schema, deduplicate by event_id, enforce watermarks, and aggregate into fixed windows."""
@@ -48,6 +54,19 @@ class EventTimeWindowProcessor:
                 stats.duplicates_dropped += 1
                 continue
             seen_ids.add(ev.event_id)
+
+            # Guard against single clock-skewed future timestamp poisoning watermark_epoch
+            if watermark_epoch > 0 and (ev.event_ts_epoch - watermark_epoch) > self.max_future_skew_sec:
+                stats.schema_quarantined += 1
+                stats.quarantine_records.append(
+                    {
+                        "reason": "future_clock_skew",
+                        "event_id": ev.event_id,
+                        "watermark_epoch": watermark_epoch,
+                        "event_ts_epoch": ev.event_ts_epoch,
+                    }
+                )
+                continue
 
             # Track out-of-order lateness behind current event-time watermark
             prev_watermark = watermark_epoch
