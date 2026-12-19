@@ -1,5 +1,12 @@
 # NetPulse — Autonomous Network Incident Intelligence & Topology-Aware RCA Platform
 
+**Which detector catches network faults quickly without too many false alarms?**
+
+After preparing the telemetry and models, run `python -m benchmarks.anomaly_detector_benchmark`. Compare F1 and mean detection delay in `reports/anomaly_benchmark.json`. A delay of `-1` means no delay samples were available. Exclude it when ranking detectors by speed.
+
+[Read the evaluation code](benchmarks/anomaly_detector_benchmark.py) · [Explore my other AI projects](https://github.com/somasekharreddydanda)
+
+
 > Production-style AIOps incident intelligence platform combining Kafka/Beam event-time streaming, BigQuery/DuckDB analytical SQL features, multi-algorithm anomaly detection, calibrated XGBoost+TreeSHAP severity scoring, NetworkX topology correlation, and LangGraph+MCP root-cause investigation with HITL remediation gates.
 
 ---
